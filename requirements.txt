@@ -1,0 +1,20 @@
+# imgen dependencies — work on local dev Python 3.9 and the VPS target.
+# web + ORM
+flask==3.0.3
+werkzeug==3.0.3
+flask-sqlalchemy==3.1.1
+sqlalchemy==2.0.30
+flask-wtf==1.2.1
+
+# OpenAI Images API client
+openai==1.51.0
+
+# image handling (PNG decode/save; Phase 2 mask compositing)
+pillow==10.4.0
+
+# auth round-trip to krigo_auth + config
+requests==2.32.3
+python-dotenv==1.0.1
+
+# wsgi (gunicorn for local/VPS parity)
+gunicorn==22.0.0

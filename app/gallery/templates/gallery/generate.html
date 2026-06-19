@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Generuj — imgen{% endblock %}
+{% block content %}
+<h1>Generuj obraz</h1>
+
+<p class="usage">Dziś zużyto <strong>{{ used_today }}</strong> / {{ daily_limit }} obrazów (limit serwisu).</p>
+{% if blocked %}
+  <p class="flash flash-error">Serwis jest zablokowany przez administratora — generacja wyłączona.</p>
+{% endif %}
+
+<form method="post" action="{{ url_for('gallery.generate') }}" class="genform"
+      data-estimate-url="{{ url_for('gallery.api_estimate') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>Prompt
+    <textarea name="prompt" rows="4" required placeholder="Opisz obraz..."></textarea>
+  </label>
+
+  <label>Model
+    <select name="model" id="f-model">
+      {% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+    </select>
+  </label>
+
+  <label>Rozmiar
+    <select name="size" id="f-size">
+      {% for s in sizes %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+
+  <label>Jakość
+    <select name="quality" id="f-quality">
+      {% for q in qualities %}<option value="{{ q }}" {% if q == 'medium' %}selected{% endif %}>{{ q }}</option>{% endfor %}
+    </select>
+  </label>
+
+  <label>Liczba wariantów (n)
+    <input type="number" name="n" id="f-n" min="1" max="{{ max_n }}" value="1">
+  </label>
+
+  <p class="estimate">Szacowany koszt: <output id="estimate">—</output></p>
+
+  <button type="submit" {% if blocked %}disabled{% endif %}>Generuj</button>
+</form>
+{% endblock %}

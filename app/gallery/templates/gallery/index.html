@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Galeria — imgen{% endblock %}
+{% block content %}
+<h1>Galeria</h1>
+
+{% if not images %}
+  <p class="muted">Brak obrazów. <a href="{{ url_for('gallery.generate_form') }}">Wygeneruj pierwszy.</a></p>
+{% endif %}
+
+<div class="grid">
+  {% for image in images %}
+  <figure class="card">
+    <a href="{{ url_for('gallery.media', image_id=image.id) }}" target="_blank">
+      <img loading="lazy" src="{{ url_for('gallery.media', image_id=image.id) }}" alt="{{ image.name or 'obraz' }}">
+    </a>
+    <figcaption>
+      <strong class="name">{{ image.name or '(bez nazwy)' }}</strong>
+      <div class="meta">
+        <span>{{ image.author_email }}</span>
+        {% if image.generation %}
+          <span>{{ image.generation.model }} · {{ image.generation.size }} · {{ image.generation.quality }}</span>
+          {% if image.generation.cost_actual is not none %}
+            <span>~${{ '%.4f'|format(image.generation.cost_actual) }}</span>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% if image.note %}<p class="note">{{ image.note }}</p>{% endif %}
+
+      <details class="actions">
+        <summary>Akcje</summary>
+        <a class="btn" href="{{ url_for('gallery.download', image_id=image.id) }}">Pobierz</a>
+
+        <form method="post" action="{{ url_for('gallery.rename', image_id=image.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="name" placeholder="nazwa" value="{{ image.name or '' }}">
+          <button type="submit">Zmień nazwę</button>
+        </form>
+
+        <form method="post" action="{{ url_for('gallery.note', image_id=image.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="note" placeholder="notatka" value="{{ image.note or '' }}">
+          <button type="submit">Zapisz notatkę</button>
+        </form>
+
+        <form method="post" action="{{ url_for('gallery.delete', image_id=image.id) }}"
+              onsubmit="return confirm('Usunąć ten obraz na stałe?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="danger">Usuń</button>
+        </form>
+      </details>
+    </figcaption>
+  </figure>
+  {% endfor %}
+</div>
+{% endblock %}

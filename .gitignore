@@ -1,0 +1,13 @@
+.*
+!.gitignore
+!.env.example
+.*/
+__pycache__/
+*.pyc
+.venv/
+data/
+instance/
+_dev/
+*secret*
+*.db
+*.sqlite3

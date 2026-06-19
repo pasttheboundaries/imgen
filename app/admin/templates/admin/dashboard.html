@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Panel admina — imgen{% endblock %}
+{% block content %}
+<h1>Panel admina</h1>
+
+<section class="panel">
+  <h2>Serwis</h2>
+  <p>Status:
+    {% if settings.blocked %}<strong class="danger">ZABLOKOWANY</strong>{% else %}<strong>aktywny</strong>{% endif %}
+  </p>
+  <p>Dziś zużyto: <strong>{{ used_today }}</strong> / {{ settings.daily_limit }} obrazów.</p>
+
+  <form method="post" action="{{ url_for('admin.set_limit') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Dzienny limit
+      <input type="number" name="daily_limit" min="0" value="{{ settings.daily_limit }}">
+    </label>
+    <button type="submit">Zapisz limit</button>
+  </form>
+
+  {% if settings.blocked %}
+    <form method="post" action="{{ url_for('admin.unblock') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Odblokuj serwis</button>
+    </form>
+  {% else %}
+    <form method="post" action="{{ url_for('admin.block') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="danger">Zablokuj serwis (ochrona klucza API)</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Dozwolone modele (whitelist)</h2>
+  <form method="post" action="{{ url_for('admin.set_models') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for m in known_models %}
+      <label class="checkbox">
+        <input type="checkbox" name="models" value="{{ m }}"
+               {% if m in settings.allowed_models_list %}checked{% endif %}>
+        {{ m }}
+      </label>
+    {% endfor %}
+    <button type="submit">Zapisz whitelist</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Użytkownicy (logowania i generacje)</h2>
+  <table>
+    <thead>
+      <tr><th>Email</th><th>Rola</th><th>Pierwsze</th><th>Ostatnie</th><th>Żądania</th><th>Obrazy</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.email }}</td>
+        <td>{{ u.role }}</td>
+        <td>{{ u.first_seen.strftime('%Y-%m-%d %H:%M') if u.first_seen }}</td>
+        <td>{{ u.last_seen.strftime('%Y-%m-%d %H:%M') if u.last_seen }}</td>
+        <td>{{ u.request_count }}</td>
+        <td>{{ u.generation_count }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

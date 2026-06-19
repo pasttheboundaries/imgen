@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}imgen{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ app_version }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('gallery.index') }}">imgen</a>
+    <nav>
+      <a href="{{ url_for('gallery.index') }}">Galeria</a>
+      <a href="{{ url_for('gallery.generate_form') }}">Generuj</a>
+      {% set author = current_author() %}
+      {% if author and author.is_admin %}
+        <a href="{{ url_for('admin.dashboard') }}">Panel admina</a>
+      {% endif %}
+      {% if author %}<span class="who">{{ author.email }}</span>{% endif %}
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+        {% for category, message in messages %}
+          <li class="flash flash-{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
