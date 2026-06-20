@@ -24,6 +24,16 @@
           {% endif %}
         {% endif %}
       </div>
+
+      {% if image.generation and image.generation.prompt %}
+        <details class="prompt">
+          <summary>Prompt</summary>
+          <p>{{ image.generation.prompt }}</p>
+          <button type="button" class="btn copy-prompt"
+                  data-prompt="{{ image.generation.prompt }}">Kopiuj</button>
+        </details>
+      {% endif %}
+
       {% if image.note %}<p class="note">{{ image.note }}</p>{% endif %}
 
       <details class="actions">

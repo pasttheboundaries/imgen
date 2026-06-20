@@ -21,3 +21,17 @@
   fields.forEach((f) => f && f.addEventListener("input", refresh));
   refresh();
 })();
+
+// Copy a card's prompt to the clipboard (event delegation; works for lazy cards too).
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".copy-prompt");
+  if (!btn) return;
+  try {
+    await navigator.clipboard.writeText(btn.dataset.prompt || "");
+    const original = btn.textContent;
+    btn.textContent = "Skopiowano";
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  } catch (err) {
+    btn.textContent = "Błąd kopiowania";
+  }
+});
