@@ -16,7 +16,7 @@ from flask import Flask
 from .config import Config
 from .extensions import db, csrf
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 
 def create_app(config_object=Config):

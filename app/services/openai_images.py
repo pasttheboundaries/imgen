@@ -49,7 +49,9 @@ def generate_images(prompt, model, size, quality, n, moderation, user):
         user=user,
     )
     if moderation:
-        kwargs["moderation"] = moderation  # gpt-image only
+        # `moderation` (gpt-image only) is not a named param in openai==1.51.0;
+        # send it through extra_body so it reaches the request JSON unmodified.
+        kwargs["extra_body"] = {"moderation": moderation}
 
     try:
         resp = client.images.generate(**kwargs)
